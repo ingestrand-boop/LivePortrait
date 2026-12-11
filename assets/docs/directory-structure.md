@@ -2,11 +2,8 @@
 
 ```text
 pretrained_weights
-├── insightface
-│   └── models
-│       └── buffalo_l
-│           ├── 2d106det.onnx
-│           └── det_10g.onnx
+├── mediapipe
+│   └── face_landmarker.task   # downloaded automatically on first run
 ├── liveportrait
 │   ├── base_models
 │   │   ├── appearance_feature_extractor.pth
