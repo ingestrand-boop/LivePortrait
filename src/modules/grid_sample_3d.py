@@ -21,6 +21,9 @@ def grid_sample_3d(inp: torch.Tensor, grid: torch.Tensor) -> torch.Tensor:
     Returns (N, C, Do, Ho, Wo)."""
     n, c, d, h, w = inp.shape
     _, do, ho, wo, _ = grid.shape
+    # Positions and weights in float32 even for float16 input: float16 has too few digits to
+    # place samples accurately in a 64-wide volume. Only the gathered values stay in inp.dtype.
+    grid = grid.float()
 
     # unnormalise (align_corners=False)
     x = ((grid[..., 0] + 1) * w - 1) * 0.5
@@ -77,4 +80,7 @@ def grid_sample(inp: torch.Tensor, grid: torch.Tensor) -> torch.Tensor:
     """
     if inp.dim() == 5 and _use_native_mps_impl(inp):
         return grid_sample_3d(inp, grid)
+    if inp.dim() == 5 and inp.device.type == "mps" and inp.dtype == torch.float16:
+        # PyTorch's grid_sampler_3d falls back to the CPU here, which has no float16 version.
+        return F.grid_sample(inp.float(), grid.float(), align_corners=False).half()
     return F.grid_sample(inp, grid, align_corners=False)

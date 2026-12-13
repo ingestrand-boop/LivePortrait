@@ -157,7 +157,14 @@ class DownBlock3d(nn.Module):
         self.conv = nn.Conv3d(in_channels=in_features, out_channels=out_features, kernel_size=kernel_size,
                               padding=padding, groups=groups)
         self.norm = nn.BatchNorm3d(out_features, affine=True)
-        self.pool = nn.AvgPool3d(kernel_size=(1, 2, 2))
+        # AvgPool3d(kernel_size=(1, 2, 2)) as a 2D pool over each depth slice: the same result,
+        # but avg_pool3d has no MPS kernel (it falls back to the CPU, which has no float16 version).
+
+    @staticmethod
+    def pool(x):
+        n, c, d, h, w = x.shape
+        out = F.avg_pool2d(x.reshape(n, c * d, h, w), kernel_size=2)
+        return out.reshape(n, c, d, h // 2, w // 2)
 
     def forward(self, x):
         out = self.conv(x)
