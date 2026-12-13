@@ -23,6 +23,8 @@ class LivePortraitWrapper(object):
     """
     Wrapper for Human
     """
+    mps_half = False  # set in __init__; class defaults keep subclasses working
+    coreml = None
 
     def __init__(self, inference_cfg: InferenceConfig):
 
@@ -66,6 +68,18 @@ class LivePortraitWrapper(object):
             self.spade_generator = torch.compile(self.spade_generator, mode='max-autotune')
 
         self.timer = Timer()
+
+        # Apple Silicon speed-ups (see LES_MEG_MEDIAPIPE.md and benchmark_speed.py)
+        self.mps_half = self.device == 'mps' and inference_cfg.flag_mps_half
+        if self.mps_half:
+            self.warping_module.half()
+            self.spade_generator.half()
+            log('Running warping module and SPADE generator in float16 on MPS.')
+        self.coreml = None
+        if inference_cfg.flag_use_coreml:
+            from .utils.coreml_runner import CoreMLWarpDecode
+            self.coreml = CoreMLWarpDecode(inference_cfg.coreml_dir, inference_cfg.coreml_warping_precision,
+                                           inference_cfg.coreml_compute_units)
 
     def inference_ctx(self):
         if self.device == "mps":
@@ -280,6 +294,10 @@ class LivePortraitWrapper(object):
         kp_driving: BxNx3
         """
         # The line 18 in Algorithm 1: D(W(f_s; x_s, x′_d,i)）
+        if self.coreml is not None:
+            return {'out': self.coreml(feature_3d, kp_source, kp_driving)}
+        if self.mps_half:
+            feature_3d, kp_source, kp_driving = feature_3d.half(), kp_source.half(), kp_driving.half()
         with torch.no_grad(), self.inference_ctx():
             if self.compile:
                 # Mark the beginning of a new CUDA Graph step
@@ -290,7 +308,7 @@ class LivePortraitWrapper(object):
             ret_dct['out'] = self.spade_generator(feature=ret_dct['out'])
 
             # float the dict
-            if self.inference_cfg.flag_use_half_precision:
+            if self.inference_cfg.flag_use_half_precision or self.mps_half:
                 for k, v in ret_dct.items():
                     if isinstance(v, torch.Tensor):
                         ret_dct[k] = v.float()

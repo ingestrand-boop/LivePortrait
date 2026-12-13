@@ -54,4 +54,8 @@ class ArgumentConfig(PrintableConfig):
     share: bool = False  # whether to share the server to public
     server_name: Optional[str] = "127.0.0.1"  # set the local server name, "0.0.0.0" to broadcast all
     flag_do_torch_compile: bool = False  # whether to use torch.compile to accelerate generation
+    flag_mps_half: bool = False  # Apple Silicon: run warping and generator in float16 on the GPU (check quality with benchmark_speed.py first)
+    flag_use_coreml: bool = False  # Apple Silicon: run warping and generator with Core ML (run export_coreml.py once first)
+    coreml_warping_precision: Literal['fp16', 'fp32'] = 'fp16'  # Core ML warping model to use
+    coreml_compute_units: Literal['ALL', 'CPU_AND_GPU', 'CPU_AND_NE'] = 'ALL'  # where Core ML may run: ALL = CPU, GPU and Neural Engine
     gradio_temp_dir: Optional[str] = None  # directory to save gradio temp files

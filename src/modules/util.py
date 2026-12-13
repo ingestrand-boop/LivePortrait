@@ -113,7 +113,11 @@ class UpBlock3d(nn.Module):
         self.norm = nn.BatchNorm3d(out_features, affine=True)
 
     def forward(self, x):
-        out = F.interpolate(x, scale_factor=(1, 2, 2))
+        if x.is_cuda:
+            out = F.interpolate(x, scale_factor=(1, 2, 2))
+        else:
+            # Same as nearest upsampling by (1, 2, 2), but supported natively by MPS and Core ML.
+            out = x.repeat_interleave(2, dim=3).repeat_interleave(2, dim=4)
         out = self.conv(out)
         out = self.norm(out)
         out = F.relu(out)

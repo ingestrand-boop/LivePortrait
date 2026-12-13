@@ -7,6 +7,7 @@ keypoint representations x_s and x_d, and employs this flow field to warp the so
 
 from torch import nn
 import torch.nn.functional as F
+from .grid_sample_3d import grid_sample
 from .util import SameBlock2d
 from .dense_motion import DenseMotionNetwork
 
@@ -44,7 +45,7 @@ class WarpingNetwork(nn.Module):
         self.estimate_occlusion_map = estimate_occlusion_map
 
     def deform_input(self, inp, deformation):
-        return F.grid_sample(inp, deformation, align_corners=False)
+        return grid_sample(inp, deformation)
 
     def forward(self, feature_3d, kp_driving, kp_source):
         if self.dense_motion_network is not None:

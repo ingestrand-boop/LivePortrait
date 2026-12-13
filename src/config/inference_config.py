@@ -49,6 +49,11 @@ class InferenceConfig(PrintableConfig):
     flag_do_rot: bool = True
     flag_force_cpu: bool = False
     flag_do_torch_compile: bool = False
+    flag_mps_half: bool = False
+    flag_use_coreml: bool = False
+    coreml_warping_precision: Literal['fp16', 'fp32'] = 'fp16'
+    coreml_compute_units: Literal['ALL', 'CPU_AND_GPU', 'CPU_AND_NE'] = 'ALL'
+    coreml_dir: str = make_abs_path('../../pretrained_weights/coreml')
     driving_option: str = "pose-friendly" # "expression-friendly" or "pose-friendly"
     driving_multiplier: float = 1.0
     driving_smooth_observation_variance: float = 3e-7 # smooth strength scalar for the animated video when the input is a source video, the larger the number, the smoother the animated video; too much smoothness would result in loss of motion accuracy
