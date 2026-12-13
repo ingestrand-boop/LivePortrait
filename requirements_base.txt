@@ -17,3 +17,8 @@ gradio==5.1.0
 pykalman==0.9.7
 pillow>=10.2.0
 mediapipe>=0.10.14
+# gradio 5.1.0 breaks with newer versions of these (HfFolder removed, schema TypeError, TemplateResponse)
+huggingface_hub>=0.34,<1.0
+pydantic==2.10.6
+fastapi==0.115.4
+starlette<0.42

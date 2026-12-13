@@ -148,3 +148,29 @@ Beste av 8 kjøringer, warping og generator (M1 Pro, med andre programmer i gang
 
 Full testanimasjon med `d0.pkl` (78 bilder): animasjonsdelen tok 47 s, cirka 0,6 s per bilde inkludert
 innliming. Hele kjøringen tok 71 s med lasting av modellene.
+
+## Startfiler (dobbeltklikk)
+
+| Fil | Gjør |
+|---|---|
+| `Start LivePortrait.command` | Starter nettgrensesnittet med raskeste innstillinger (Core ML fp32, CPU og GPU) og åpner nettleseren. Bare denne maskinen. |
+| `Start LivePortrait for Mac mini og nettverk.command` | Det samme, men åpent for Mac mini (Thunderbolt) og hjemmenettet. Ikke tilgjengelig fra internett. |
+| `Mac mini - Åpne LivePortrait.command` | Kopieres til Mac mini. Åpner LivePortrait på MacBooken via Thunderbolt (`http://10.77.77.1:8890`), ellers via nettverksnavnet (`http://FAB-streamingmac-5.local:8890`). |
+
+Første gang macOS åpner en `.command`-fil fra en annen maskin, kan den si at den ikke kan bekreftes:
+høyreklikk, velg «Åpne» og bekreft.
+
+## Pakkeversjoner for nettgrensesnittet
+
+Gradio 5.1.0 virker ikke med nyeste `huggingface_hub`, `pydantic`, `fastapi` og `starlette`. Disse er
+derfor festet i `requirements_base.txt`: `huggingface_hub>=0.34,<1.0`, `pydantic==2.10.6`,
+`fastapi==0.115.4`, `starlette<0.42`.
+
+## Lærdom fra test med Jennifer (`Jennifer-startbilde.jpg`, 1408×1408)
+
+- Nærbilde rett forfra fungerer svært godt: identitet, hår og øreringer holder seg stabile.
+- Utdata blir 1280×1280 (bildet skaleres ned til maks 1280 piksler).
+- `.pkl`-maler i nytt format (`d0.pkl` m.fl.) virker. De gamle malene `talking.pkl`, `wink.pkl`,
+  `laugh.pkl`, `shy.pkl` osv. gir `KeyError: 'c_d_eyes_lst'` (eldre format).
+- Tid: med `.pkl` ca. 0,6 s per bilde. Med en ny `.mp4` kommer analyse av styrevideoen i tillegg, og
+  innlimingen i det store bildet koster ekstra: en styrevideo på 7 s tok 3–4 minutter første gang.
