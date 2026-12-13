@@ -19,6 +19,7 @@ import os
 import os.path as osp
 
 os.environ["LP_GRID_SAMPLE_3D"] = "custom"  # gather-based grid_sample that Core ML can express
+os.environ.setdefault("LP_CONV3D", "2d")  # 3D convs as 2D convs: much faster in Core ML, and fixes fp16 on the Neural Engine
 
 import numpy as np
 import torch

@@ -126,5 +126,25 @@ Tallene varierer en del fra kjøring til kjøring (Core ML fp32 målte 755 ms f�
 - `src/modules/grid_sample_3d.py`: posisjoner og vekter regnes alltid i float32, også når bildedataene
   er float16. PyTorchs egen 3D-`grid_sample` får float32 når den må via prosessoren.
 
-Gjenstående:
-- Core ML fp16 med Neural Engine (ALL) gir feil bilde (13,7 dB), selv om den er raskest.
+
+## Raskere: 3D-konvolusjoner som 2D (`src/modules/conv3d.py`)
+
+Måling av hver del viste at nesten all tid gikk i bevegelsesberegningen (`dense_motion`), som
+består av 3D-konvolusjoner. De er trege på Apple-GPU-en. En 3D-konvolusjon med steg 1 er det samme
+som én 2D-konvolusjon der dybdelagene stables som ekstra kanaler, så de er skrevet om slik. Vektene
+er de samme, og resultatet er identisk med originalen (127 dB). Det brukes automatisk på Mac og i
+Core ML-eksporten (`LP_CONV3D=native` slår det av).
+
+Core ML-modellene må lages på nytt etter denne endringen: `python export_coreml.py`.
+
+Beste av 8 kjøringer, warping og generator (M1 Pro, med andre programmer i gang):
+
+| Innstilling | Før | Etter | Kvalitet |
+|---|---|---|---|
+| PyTorch float32 | 1200 ms | 772 ms | identisk |
+| Core ML fp32, CPU_AND_GPU | 688 ms | **429 ms** | 78 dB |
+| Core ML fp16, CPU_AND_GPU | 702 ms | **383 ms** | 48 dB (ingen synlig forskjell) |
+| Core ML fp16, ALL (Neural Engine) | 825 ms, 13 dB (ødelagt) | 706 ms, 49 dB (riktig) | |
+
+Full testanimasjon med `d0.pkl` (78 bilder): animasjonsdelen tok 47 s, cirka 0,6 s per bilde inkludert
+innliming. Hele kjøringen tok 71 s med lasting av modellene.

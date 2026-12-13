@@ -6,6 +6,7 @@ normalizations, and functions for spatial transformation and tensor manipulation
 """
 
 from torch import nn
+from .conv3d import Conv3d
 import torch.nn.functional as F
 import torch
 import torch.nn.utils.spectral_norm as spectral_norm
@@ -84,8 +85,8 @@ class ResBlock3d(nn.Module):
 
     def __init__(self, in_features, kernel_size, padding):
         super(ResBlock3d, self).__init__()
-        self.conv1 = nn.Conv3d(in_channels=in_features, out_channels=in_features, kernel_size=kernel_size, padding=padding)
-        self.conv2 = nn.Conv3d(in_channels=in_features, out_channels=in_features, kernel_size=kernel_size, padding=padding)
+        self.conv1 = Conv3d(in_channels=in_features, out_channels=in_features, kernel_size=kernel_size, padding=padding)
+        self.conv2 = Conv3d(in_channels=in_features, out_channels=in_features, kernel_size=kernel_size, padding=padding)
         self.norm1 = nn.BatchNorm3d(in_features, affine=True)
         self.norm2 = nn.BatchNorm3d(in_features, affine=True)
 
@@ -108,7 +109,7 @@ class UpBlock3d(nn.Module):
     def __init__(self, in_features, out_features, kernel_size=3, padding=1, groups=1):
         super(UpBlock3d, self).__init__()
 
-        self.conv = nn.Conv3d(in_channels=in_features, out_channels=out_features, kernel_size=kernel_size,
+        self.conv = Conv3d(in_channels=in_features, out_channels=out_features, kernel_size=kernel_size,
                               padding=padding, groups=groups)
         self.norm = nn.BatchNorm3d(out_features, affine=True)
 
@@ -151,10 +152,10 @@ class DownBlock3d(nn.Module):
     def __init__(self, in_features, out_features, kernel_size=3, padding=1, groups=1):
         super(DownBlock3d, self).__init__()
         '''
-        self.conv = nn.Conv3d(in_channels=in_features, out_channels=out_features, kernel_size=kernel_size,
+        self.conv = Conv3d(in_channels=in_features, out_channels=out_features, kernel_size=kernel_size,
                                 padding=padding, groups=groups, stride=(1, 2, 2))
         '''
-        self.conv = nn.Conv3d(in_channels=in_features, out_channels=out_features, kernel_size=kernel_size,
+        self.conv = Conv3d(in_channels=in_features, out_channels=out_features, kernel_size=kernel_size,
                               padding=padding, groups=groups)
         self.norm = nn.BatchNorm3d(out_features, affine=True)
         # AvgPool3d(kernel_size=(1, 2, 2)) as a 2D pool over each depth slice: the same result,
@@ -233,7 +234,7 @@ class Decoder(nn.Module):
         self.up_blocks = nn.ModuleList(up_blocks)
         self.out_filters = block_expansion + in_features
 
-        self.conv = nn.Conv3d(in_channels=self.out_filters, out_channels=self.out_filters, kernel_size=3, padding=1)
+        self.conv = Conv3d(in_channels=self.out_filters, out_channels=self.out_filters, kernel_size=3, padding=1)
         self.norm = nn.BatchNorm3d(self.out_filters, affine=True)
 
     def forward(self, x):
