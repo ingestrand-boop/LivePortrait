@@ -174,3 +174,16 @@ derfor festet i `requirements_base.txt`: `huggingface_hub>=0.34,<1.0`, `pydantic
   `laugh.pkl`, `shy.pkl` osv. gir `KeyError: 'c_d_eyes_lst'` (eldre format).
 - Tid: med `.pkl` ca. 0,6 s per bilde. Med en ny `.mp4` kommer analyse av styrevideoen i tillegg, og
   innlimingen i det store bildet koster ekstra: en styrevideo på 7 s tok 3–4 minutter første gang.
+
+## Live-test med webkamera (`live_webcam.py`)
+
+Dobbeltklikk på `Jennifer live (webkamera).command`. Jennifer følger ansiktet ditt live (512×512,
+uten innliming). Se rett fram med nøytralt ansikt i starten; `r` kalibrerer på nytt, `q` avslutter.
+
+- Terminal må ha kameratillatelse (Systeminnstillinger > Personvern og sikkerhet > Kamera), og
+  Terminal må startes på nytt (Cmd+Q) etter at tillatelsen er gitt.
+- Virtuelle kameraer (Wirecast, Blackmagic) kan ligge foran FaceTime-kameraet. Skriptet prøver
+  kamera 0–3 og bruker det første som gir et ekte bilde (`--camera N` velger selv).
+- Fart på M1 Pro med Core ML fp32, mens andre tunge programmer kjørte: ca. 2 bilder/s (≈480 ms per
+  bilde). fp16 var ikke raskere. Fartsmåling uten kamera:
+  `python live_webcam.py -d assets/examples/driving/d20.mp4 --no_window --max_frames 40 --flag_use_coreml`
